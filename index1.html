@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gọi Tên Khảo Bài Siêu Kịch Tính</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Hiệu ứng rung lắc kịch tính */
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-6px, 4px) rotate(-2deg); }
+      40% { transform: translate(6px, -4px) rotate(2deg); }
+      60% { transform: translate(-4px, -2px) rotate(-1deg); }
+      80% { transform: translate(4px, 2px) rotate(1deg); }
+    }
+    .animate-shake {
+      animation: shake 0.45s ease-in-out infinite;
+    }
+
+    /* Hiệu ứng sóng lan tỏa cho cuộc gọi Zalo */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+    .zalo-ring::before, .zalo-ring::after {
+      content: '';
+      position: absolute;
+      inset: -12px;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      animation: pulseRing 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    .zalo-ring::after {
+      animation-delay: 1s;
+    }
+
+    /* Hiệu ứng mộc đỏ đóng dấu */
+    @keyframes stampIn {
+      0% { transform: scale(3) rotate(-25deg); opacity: 0; }
+      70% { transform: scale(0.92) rotate(-12deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-14deg); opacity: 1; }
+    }
+    .animate-stamp {
+      animation: stampIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Hiệu ứng sao nhấp nháy nền UFO */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 3s infinite ease-in-out;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-600 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Tiêu đề -->
+      <div class="flex items-center gap-3">
+        <div class="bg-white/20 backdrop-blur-sm p-2.5 rounded-2xl text-2xl shadow-inner">
+          🎯
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-black tracking-tight leading-tight">
+            GỌI TÊN KHẢO BÀI SIÊU KỊCH TÍNH
+          </h1>
+          <p class="text-xs sm:text-sm text-indigo-100 font-medium">
+            Hồi hộp từng giây — May mắn hay lên bảng?
+          </p>
+        </div>
+      </div>
+
+      <!-- Các nút điều khiển nhanh -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Thống kê sĩ số -->
+        <div class="bg-black/25 backdrop-blur-sm px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 border border-white/15">
+          <span>👥 Sẵn sàng:</span>
+          <span id="headerAvailableCount" class="text-yellow-300 text-base font-black">0</span>
+          <span class="text-white/60">/</span>
+          <span id="headerTotalCount" class="text-white/90">0</span>
+        </div>
+
+        <!-- Nút Bật/Tắt Âm Thanh -->
+        <button id="btnToggleSound" onclick="toggleSound()" class="bg-white/15 hover:bg-white/25 active:scale-95 transition px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-1.5 border border-white/20 shadow-sm" title="Bật/Tắt âm thanh">
+          <span id="soundIcon">🔊</span>
+          <span class="hidden sm:inline" id="soundLabel">Âm thanh: BẬT</span>
+        </button>
+
+        <!-- Nút Quản lý danh sách -->
+        <button onclick="openStudentModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 active:scale-95 transition px-4 py-2 rounded-xl font-extrabold text-sm flex items-center gap-1.5 shadow-md">
+          <span>📋</span>
+          <span>Danh sách lớp</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== THANH CHỌN CHẾ ĐỘ CHƠI (TABS) ==================== -->
+  <nav class="bg-white border-b border-slate-200 shadow-sm z-20">
+    <div class="max-w-5xl mx-auto px-3 py-2.5 grid grid-cols-3 gap-2 sm:gap-4">
+      <button id="tab-ufo" onclick="switchMode('ufo')" class="mode-tab flex items-center justify-center gap-2 py-3 px-2 sm:px-4 rounded-2xl font-extrabold text-sm sm:text-base transition-all bg-indigo-600 text-white shadow-md scale-[1.02]">
+        <span class="text-xl sm:text-2xl">🛸</span>
+        <span class="truncate">Đĩa Bay Bắt Cóc</span>
+      </button>
+
+      <button id="tab-scratch" onclick="switchMode('scratch')" class="mode-tab flex items-center justify-center gap-2 py-3 px-2 sm:px-4 rounded-2xl font-extrabold text-sm sm:text-base transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+        <span class="text-xl sm:text-2xl">🎫</span>
+        <span class="truncate">Cào Vé Số</span>
+      </button>
+
+      <button id="tab-zalo" onclick="switchMode('zalo')" class="mode-tab flex items-center justify-center gap-2 py-3 px-2 sm:px-4 rounded-2xl font-extrabold text-sm sm:text-base transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+        <span class="text-xl sm:text-2xl">📞</span>
+        <span class="truncate">Gọi Zalo Phụ Huynh</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== KHU VỰC SÂN KHẤU CHÍNH ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-6 flex flex-col justify-center">
+
+    <!-- ==================== CHẾ ĐỘ 1: ĐĨA BAY BẮT CÓC (UFO) ==================== -->
+    <section id="section-ufo" class="mode-section flex flex-col gap-4">
+      <!-- Khung sân khấu UFO -->
+      <div id="ufoStage" class="relative w-full h-[460px] sm:h-[520px] rounded-3xl overflow-hidden shadow-2xl border-4 border-indigo-950 bg-gradient-to-b from-[#070b19] via-[#101935] to-[#1e293b]">
+        <!-- Lớp sao trời lấp lánh -->
+        <div id="starField" class="absolute inset-0 pointer-events-none"></div>
+
+        <!-- Mặt trăng & Hành tinh trang trí -->
+        <div class="absolute top-6 right-8 w-16 h-16 rounded-full bg-amber-100/90 shadow-[0_0_40px_rgba(254,243,199,0.6)] pointer-events-none"></div>
+        <div class="absolute top-14 left-10 w-8 h-8 rounded-full bg-purple-400/30 blur-[1px] pointer-events-none"></div>
+
+        <!-- Bảng thông báo trạng thái trên bầu trời -->
+        <div class="absolute top-4 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-xl text-center pointer-events-none">
+          <div id="ufoStatusBanner" class="inline-block bg-slate-900/80 backdrop-blur-md border border-cyan-400/40 text-cyan-200 px-5 py-2.5 rounded-2xl text-sm sm:text-lg font-bold shadow-lg transition-all">
+            🛸 Đĩa bay đã sẵn sàng quét tìm mục tiêu!
+          </div>
+        </div>
+
+        <!-- Vật thể Đĩa bay UFO -->
+        <div id="ufoCraft" class="absolute top-16 left-1/2 -translate-x-1/2 z-20 transition-none pointer-events-none" style="width: 140px; height: 70px;">
+          <!-- Chùm tia laser hút -->
+          <div id="ufoBeam" class="hidden absolute top-[48px] left-1/2 -translate-x-1/2 w-36 h-[380px] origin-top pointer-events-none"
+               style="background: linear-gradient(180deg, rgba(52,211,153,0.75) 0%, rgba(16,185,129,0.25) 65%, rgba(16,185,129,0) 100%); clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%);">
+          </div>
+          <!-- SVG Đĩa bay -->
+          <svg viewBox="0 0 160 80" class="w-full h-full drop-shadow-[0_10px_20px_rgba(52,211,153,0.5)]">
+            <!-- Vòm kính -->
+            <path d="M50 38 C50 12, 110 12, 110 38 Z" fill="#67e8f9" fill-opacity="0.75" stroke="#cffafe" stroke-width="2"/>
+            <!-- Người ngoài hành tinh nhỏ bên trong -->
+            <circle cx="80" cy="27" r="8" fill="#4ade80"/>
+            <circle cx="77" cy="26" r="2" fill="#064e3b"/>
+            <circle cx="83" cy="26" r="2" fill="#064e3b"/>
+            <!-- Thân đĩa -->
+            <ellipse cx="80" cy="42" rx="72" ry="18" fill="#475569" stroke="#94a3b8" stroke-width="3"/>
+            <ellipse cx="80" cy="40" rx="64" ry="12" fill="#64748b"/>
+            <!-- Đèn nhấp nháy -->
+            <circle cx="32" cy="43" r="4.5" fill="#facc15" class="animate-ping"/>
+            <circle cx="56" cy="47" r="4.5" fill="#f43f5e"/>
+            <circle cx="80" cy="48" r="4.5" fill="#34d399"/>
+            <circle cx="104" cy="47" r="4.5" fill="#f43f5e"/>
+            <circle cx="128" cy="43" r="4.5" fill="#facc15"/>
+          </svg>
+        </div>
+
+        <!-- Khu vực các phi hành gia học sinh di chuyển -->
+        <div id="ufoStudentsLayer" class="absolute inset-0 z-10"></div>
+
+        <!-- Mặt đất cỏ xanh -->
+        <div class="absolute bottom-0 inset-x-0 h-16 bg-gradient-to-t from-emerald-950 via-emerald-800 to-emerald-700 border-t-4 border-emerald-500/40 z-0"></div>
+      </div>
+
+      <!-- Bảng điều khiển UFO -->
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <button id="btnStartUfo" onclick="startUfoAbduction()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-lg sm:text-xl px-8 py-4 rounded-2xl shadow-lg shadow-emerald-600/30 active:scale-95 transition flex items-center gap-3">
+          <span>🛸</span>
+          <span>BẮT ĐẦU QUÉT MỤC TIÊU</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== CHẾ ĐỘ 2: CÀO VÉ SỐ KIẾN THIẾT ==================== -->
+    <section id="section-scratch" class="mode-section hidden flex-col items-center gap-5">
+      <!-- Tờ vé số -->
+      <div id="lotteryTicket" class="relative w-full max-w-2xl bg-gradient-to-br from-amber-50 via-yellow-100 to-orange-100 rounded-3xl border-4 border-red-600 shadow-2xl p-4 sm:p-6 overflow-hidden">
+        <!-- Hoa văn góc -->
+        <div class="absolute -top-10 -left-10 w-32 h-32 rounded-full border-8 border-red-500/15 pointer-events-none"></div>
+        <div class="absolute -bottom-10 -right-10 w-36 h-36 rounded-full border-8 border-amber-500/20 pointer-events-none"></div>
+
+        <!-- Tiêu đề vé số -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-red-400 pb-3 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="text-3xl sm:text-4xl">🏛️</span>
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-widest text-red-600">Xổ Số Kiến Thiết Lớp Học</div>
+              <h2 class="text-xl sm:text-2xl font-black text-red-700 tracking-tight">VÉ SỐ KHẢO BÀI</h2>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="inline-block bg-red-600 text-yellow-200 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider shadow">
+              Ích Thầy • Lợi Trò
+            </span>
+            <div class="text-xs font-bold text-slate-600 mt-1">Ký hiệu: <span id="ticketSerial" class="font-mono text-red-700">KB-2026</span></div>
+          </div>
+        </div>
+
+        <!-- Khu vực ô cào trung tâm -->
+        <div class="bg-white/80 rounded-2xl p-3 sm:p-4 border-2 border-amber-400 shadow-inner">
+          <div class="text-center text-xs sm:text-sm font-extrabold text-amber-800 uppercase tracking-wider mb-2">
+            ✨ Dùng chuột hoặc ngón tay cào lớp phủ bạc bên dưới ✨
+          </div>
+
+          <div id="scratchContainer" class="relative w-full h-48 sm:h-56 rounded-xl overflow-hidden border-2 border-slate-300 shadow-md bg-gradient-to-r from-yellow-50 via-white to-yellow-50 flex flex-col items-center justify-center p-4 text-center">
+            <!-- Nội dung bí mật nằm dưới lớp bạc -->
+            <div id="scratchSecretContent" class="flex flex-col items-center justify-center select-none">
+              <span id="scratchSubLabel" class="text-xs sm:text-sm font-bold uppercase tracking-widest text-slate-500 mb-1">
+                Chủ nhân tờ vé
+              </span>
+              <div id="scratchStudentName" class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+                Đang chuẩn bị...
+              </div>
+              <div id="scratchStatusNote" class="mt-2 text-sm sm:text-base font-extrabold text-red-600"></div>
+            </div>
+
+            <!-- Dấu mộc kết quả (ẩn cho tới khi cào xong) -->
+            <div id="scratchStamp" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+              <div id="scratchStampBox" class="border-4 px-5 py-2 rounded-xl font-black text-lg sm:text-2xl uppercase tracking-wider shadow-lg backdrop-blur-[1px]">
+                TRÚNG ĐỘC ĐẮC
+              </div>
+            </div>
+
+            <!-- Lớp phủ bạc Canvas -->
+            <canvas id="scratchCanvas" class="absolute inset-0 w-full h-full cursor-crosshair touch-none z-10"></canvas>
+          </div>
+
+          <!-- Thanh tiến độ cào -->
+          <div class="mt-3 flex items-center justify-between text-xs font-bold text-slate-600">
+            <span>Đã cào: <span id="scratchPercent" class="text-red-600 font-black">0%</span></span>
+            <span>Tự động mở khi đạt 55%</span>
+          </div>
+        </div>
+
+        <!-- Chân vé số -->
+        <div class="mt-3 flex items-center justify-between text-[11px] sm:text-xs font-semibold text-slate-600">
+          <span>* Giải đặc biệt: 1 suất lên bảng trả bài cũ</span>
+          <span>* Vé rách góc vẫn tính nếu trúng!</span>
+        </div>
+      </div>
+
+      <!-- Các nút điều khiển vé số -->
+      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <button id="btnRevealScratch" onclick="revealScratchImmediately()" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-extrabold text-base sm:text-lg px-6 py-3.5 rounded-2xl shadow-md active:scale-95 transition flex items-center gap-2">
+          <span>⚡</span>
+          <span>Cào Nhanh</span>
+        </button>
+
+        <button id="btnNextTicket" onclick="initNewScratchTicket()" class="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-black text-base sm:text-lg px-7 py-3.5 rounded-2xl shadow-lg shadow-red-600/30 active:scale-95 transition flex items-center gap-2">
+          <span>🎫</span>
+          <span>Phát Tờ Vé Tiếp Theo</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== CHẾ ĐỘ 3: CUỘC GỌI ĐỊNH MỆNH (ZALO PRANK) ==================== -->
+    <section id="section-zalo" class="mode-section hidden flex-col items-center gap-5">
+      <!-- Khung điện thoại Zalo -->
+      <div class="relative w-full max-w-md rounded-[2.5rem] overflow-hidden shadow-2xl border-[6px] border-slate-800 bg-gradient-to-b from-[#0068ff] via-[#0052cc] to-[#003380] text-white p-6 flex flex-col items-center justify-between min-h-[500px]">
+        
+        <!-- Thanh trạng thái trên cùng giả lập điện thoại -->
+        <div class="w-full flex items-center justify-between text-xs font-semibold text-blue-100/90">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Zalo Audio
+          </span>
+          <span class="bg-white/15 px-2.5 py-0.5 rounded-full text-[11px]">Mã hóa đầu cuối</span>
+        </div>
+
+        <!-- Thông tin người nhận cuộc gọi -->
+        <div class="flex flex-col items-center text-center my-4">
+          <div id="zaloAvatarWrapper" class="relative w-28 h-28 rounded-full bg-gradient-to-tr from-sky-300 to-white text-blue-700 flex items-center justify-center text-4xl font-black shadow-xl mb-5">
+            <span id="zaloAvatarText">PH</span>
+          </div>
+
+          <div class="text-xs uppercase tracking-widest text-blue-200 font-bold mb-1">
+            Cuộc gọi Zalo đi
+          </div>
+          <h3 id="zaloCallerName" class="text-2xl sm:text-3xl font-black tracking-tight leading-snug px-2">
+            Phụ huynh học sinh
+          </h3>
+          <p id="zaloCallStatus" class="mt-2 text-base sm:text-lg font-bold text-amber-300 min-h-[28px]">
+            Bấm nút bên dưới để quay số...
+          </p>
+        </div>
+
+        <!-- Bong bóng thoại giả lập khi bắt máy hoặc lời nhắn khi bận -->
+        <div id="zaloSpeechBox" class="hidden w-full bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-4 text-center shadow-lg transition-all">
+          <p id="zaloSpeechText" class="text-sm sm:text-base font-bold text-white leading-relaxed"></p>
+        </div>
+
+        <!-- Các nút điều khiển trong màn hình điện thoại -->
+        <div class="w-full flex items-center justify-center gap-6 mt-4 pt-2">
+          <button id="btnZaloCall" onclick="startZaloCall()" class="bg-emerald-500 hover:bg-emerald-400 text-white font-black text-base sm:text-lg px-7 py-4 rounded-full shadow-lg shadow-emerald-900/40 active:scale-95 transition flex items-center gap-2.5">
+            <span class="text-2xl">📞</span>
+            <span id="btnZaloCallText">Gọi Ngẫu Nhiên</span>
+          </button>
+
+          <button id="btnZaloHangup" onclick="cancelZaloCall()" class="hidden bg-red-500 hover:bg-red-400 text-white font-black text-base px-6 py-4 rounded-full shadow-lg active:scale-95 transition flex items-center gap-2">
+            <span class="text-xl">📵</span>
+            <span>Dừng gọi</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL VINH DANH HỌC SINH BỊ GỌI ==================== -->
+  <div id="winnerModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-amber-400 relative overflow-hidden transform transition-all scale-100">
+      <!-- Hiệu ứng ánh sáng nền -->
+      <div class="absolute -top-20 -left-20 w-48 h-48 bg-amber-300/30 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-20 -right-20 w-48 h-48 bg-pink-300/30 rounded-full blur-2xl pointer-events-none"></div>
+
+      <div class="text-5xl sm:text-6xl mb-3 animate-bounce">🎉</div>
+      <div class="inline-block bg-red-100 text-red-700 font-black text-xs sm:text-sm uppercase tracking-widest px-4 py-1.5 rounded-full mb-3">
+        Chúc Mừng Ngôi Sao May Mắn
+      </div>
+
+      <h2 id="winnerNameDisplay" class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight my-3 break-words">
+        Nguyễn Văn A
+      </h2>
+
+      <p id="winnerSubtitle" class="text-slate-600 font-semibold text-base sm:text-lg mb-6">
+        Xin mời em bước lên bảng để tỏa sáng!
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button onclick="closeWinnerModal()" class="w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-base sm:text-lg px-8 py-3.5 rounded-2xl shadow-lg active:scale-95 transition">
+          👍 Đã rõ, tiếp tục!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL QUẢN LÝ DANH SÁCH LỚP ==================== -->
+  <div id="studentModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Header Modal -->
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📋</span>
+          <h3 class="text-lg sm:text-xl font-black">Quản Lý Danh Sách & Cài Đặt</h3>
+        </div>
+        <button onclick="closeStudentModal()" class="text-slate-400 hover:text-white text-2xl font-bold leading-none px-2">
+          &times;
+        </button>
+      </div>
+
+      <!-- Nội dung Modal -->
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1 flex flex-col gap-5">
+        <!-- Cài đặt tỷ lệ được tha & loại trừ -->
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex flex-col gap-4">
+          <!-- Thanh trượt tỷ lệ được tha -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="spareRateSlider" class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center gap-1.5">
+                <span>🍀</span>
+                <span>Tỷ lệ "Thoát nạn / Được tha" bất ngờ:</span>
+              </label>
+              <span id="spareRateValue" class="bg-indigo-600 text-white font-black text-sm px-3 py-1 rounded-xl">40%</span>
+            </div>
+            <input id="spareRateSlider" type="range" min="0" max="75" step="5" value="40" oninput="updateSpareRate(this.value)" class="w-full accent-indigo-600 cursor-pointer h-2 bg-indigo-200 rounded-lg" />
+            <p class="text-xs text-slate-600 mt-1">
+              Tỷ lệ càng cao, các pha "UFO thả xuống", "Vé không trúng", "Phụ huynh không nghe máy" xuất hiện càng nhiều!
+            </p>
+          </div>
+
+          <!-- Checkbox loại trừ người đã gọi -->
+          <div class="flex items-center justify-between pt-2 border-t border-indigo-200/70">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input id="chkExcludeCalled" type="checkbox" checked onchange="toggleExcludeSetting(this.checked)" class="w-5 h-5 accent-indigo-600 rounded cursor-pointer" />
+              <span class="font-bold text-slate-800 text-sm sm:text-base">Tự động loại trừ học sinh đã bị gọi chính thức</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Nhập danh sách lớp -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="studentTextarea" class="font-extrabold text-slate-800 text-sm sm:text-base">
+              Danh sách học sinh (Mỗi bạn 1 dòng):
+            </label>
+            <button onclick="loadSampleStudents()" class="text-xs font-bold text-indigo-600 hover:underline">
+              Nạp lại danh sách mẫu
+            </button>
+          </div>
+          <textarea id="studentTextarea" rows="7" class="w-full rounded-2xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none p-3.5 text-sm sm:text-base font-medium text-slate-800 leading-relaxed" placeholder="Nhập hoặc dán danh sách từ Excel vào đây..."></textarea>
+        </div>
+
+        <!-- Trạng thái các học sinh đã bị gọi -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-extrabold text-slate-700">
+              Đã lên bảng tiết này (<span id="calledCountBadge">0</span> bạn):
+            </span>
+            <button onclick="resetCalledStudents()" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-extrabold px-3 py-1.5 rounded-xl transition">
+              🔄 Khôi phục tất cả
+            </button>
+          </div>
+          <div id="calledListContainer" class="flex flex-wrap gap-1.5 text-xs">
+            <span class="text-slate-400 italic">Chưa có bạn nào bị gọi.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Modal -->
+      <div class="bg-slate-100 px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
+        <button onclick="closeStudentModal()" class="px-5 py-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-200 transition">
+          Hủy
+        </button>
+        <button onclick="saveStudentList()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-6 py-2.5 rounded-xl shadow-md active:scale-95 transition">
+          💾 Lưu Danh Sách
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST THÔNG BÁO NHANH ==================== -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+    <div id="toastContent" class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm sm:text-base flex items-center gap-2 border border-white/15">
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC & WEB AUDIO API ==================== -->
+  <script>
+    /* =========================================================================
+       1. DỮ LIỆU MẪU & TRẠNG THÁI ỨNG DỤNG
+       ========================================================================= */
+    const DEFAULT_STUDENTS = [
+      "Nguyễn Minh Anh",
+      "Trần Bảo Châu",
+      "Lê Hoàng Dũng",
+      "Phạm Gia Huy",
+      "Vũ Khánh Linh",
+      "Đặng Tuấn Kiệt",
+      "Bùi Ngọc Mai",
+      "Đỗ Quang Minh",
+      "Hồ Phương Nhi",
+      "Ngô Đức Phúc",
+      "Dương Thảo Vy",
+      "Lý Thanh Tùng",
+      "Trịnh Bảo Ngọc",
+      "Hoàng Gia Bảo"
+    ];
+
+    // Các câu thoại hài hước khi học sinh được tha
+    const UFO_SPARE_EXCUSES = [
+      "👽 Báo cáo: Mẫu vật này chưa học bài, não phẳng quá, thả xuống!",
+      "🛸 Cảnh báo: Đĩa bay quá tải trọng lượng, thả khẩn cấp!",
+      "👽 Quét radar thấy bạn này hiền quá, tha cho về chỗ!",
+      "🛸 Lỗi kỹ thuật tia laser! Mục tiêu trượt khỏi đĩa bay!",
+      "👽 Hành tinh mẹ báo nhầm đối tượng, thả xuống tìm bạn khác!"
+    ];
+
+    const SCRATCH_SPARE_EXCUSES = [
+      "Vé rách góc, không hợp lệ!",
+      "Trúng giải khuyến khích: Được ngồi yên tại chỗ!",
+      "Sai đài xổ số rồi, cào tờ khác nhé!",
+      "Vé hết hạn sử dụng cách đây 5 phút!",
+      "Thần may mắn độ rồi, thoát nạn!"
+    ];
+
+    const ZALO_SPARE_EXCUSES = [
+      "📵 Thuê bao quý khách vừa gọi hiện đang... trốn học bài!",
+      "📵 Phụ huynh đang bận họp, không thể nghe máy!",
+      "📵 Số máy này đang nằm ngoài vùng phủ sóng...",
+      "📵 Người nhận từ chối cuộc gọi (Chắc biết sắp bị khảo bài)!",
+      "📵 Tín hiệu yếu quá, rớt mạng mất rồi!"
+    ];
+
+    const ZALO_ANSWER_QUOTES = [
+      "\"Alo thầy/cô ạ? Cháu nó ở nhà ngoan lắm, thầy/cô cứ gọi cháu lên bảng kiểm tra giúp em nhé!\"",
+      "\"Dạ nghe đây ạ! Hôm qua cháu thức khuya học bài kỹ lắm, thầy/cô cứ khảo thoải mái đi ạ!\"",
+      "\"Alo! Em đang ngồi cạnh cháu đây, để em nhắc cháu đứng dậy lên bảng ngay ạ!\"",
+      "\"Dạ chào thầy/cô, cháu nó xung phong lên bảng nãy giờ mà ngại chưa dám giơ tay đấy ạ!\""
+    ];
+
+    // Trạng thái toàn cục
+    let allStudents = [...DEFAULT_STUDENTS];
+    let calledStudents = new Set();
+    let excludeCalled = true;
+    let spareProbability = 0.40; // 40% mặc định
+    let soundEnabled = true;
+    let currentMode = 'ufo';
+
+    /* =========================================================================
+       2. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API)
+       ========================================================================= */
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = soundEnabled ? 'Âm thanh: BẬT' : 'Âm thanh: TẮT';
+      if (soundEnabled) {
+        initAudio();
+        playBeep(660, 0.08, 'sine');
+      }
+    }
+
+    function playBeep(freq, duration, type = 'sine', volume = 0.15) {
+      if (!soundEnabled) return;
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    // Âm thanh đĩa bay lượn (Sci-fi wobble)
+    function playUfoHoverSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      const mainGain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.linearRampToValueAtTime(520, now + 1.2);
+      osc.frequency.linearRampToValueAtTime(280, now + 2.4);
+
+      lfo.frequency.value = 12;
+      lfoGain.gain.value = 45;
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+
+      mainGain.gain.setValueAtTime(0.12, now);
+      mainGain.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
+
+      osc.connect(mainGain);
+      mainGain.connect(audioCtx.destination);
+
+      osc.start(now);
+      lfo.start(now);
+      osc.stop(now + 2.5);
+      lfo.stop(now + 2.5);
+    }
+
+    // Âm thanh tia laser hút lên
+    function playBeamSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(980, now + 1.4);
+
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.45);
+    }
+
+    // Âm thanh rơi cái "bịch" khi được tha
+    function playDropSpareSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(500, now);
+      osc.frequency.exponentialRampToValueAtTime(75, now + 0.45);
+
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.5);
+    }
+
+    // Âm thanh sột soạt khi cào thẻ
+    let lastScratchSoundTime = 0;
+    function playScratchSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      if (now - lastScratchSoundTime < 0.06) return;
+      lastScratchSoundTime = now;
+
+      const bufferSize = audioCtx.sampleRate * 0.05;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 2600;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(now);
+    }
+
+    // Tiếng chuông chờ điện thoại Zalo (tút... tút...)
+    function playRingbackTone() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc1.frequency.value = 440;
+      osc2.frequency.value = 480;
+
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.setValueAtTime(0.1, now + 0.85);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 0.9);
+      osc2.stop(now + 0.9);
+    }
+
+    // Tiếng tút tút tút báo bận / ngắt máy
+    function playBusyTone() {
+      if (!soundEnabled) return;
+      initAudio();
+      [0, 0.35, 0.7].forEach(offset => {
+        const now = audioCtx.currentTime + offset;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = 480;
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      });
+    }
+
+    // Nhạc chiến thắng / Chốt đơn lên bảng
+    function playVictoryFanfare() {
+      if (!soundEnabled) return;
+      initAudio();
+      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+      notes.forEach((freq, idx) => {
+        const now = audioCtx.currentTime + idx * 0.12;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.46);
+      });
+    }
+
+    /* =========================================================================
+       3. QUẢN LÝ DANH SÁCH HỌC SINH & TIỆN ÍCH CHUNG
+       ========================================================================= */
+    function getAvailableStudents() {
+      if (!excludeCalled) return [...allStudents];
+      const available = allStudents.filter(name => !calledStudents.has(name));
+      return available;
+    }
+
+    function updateCountersUI() {
+      const available = getAvailableStudents();
+      document.getElementById('headerAvailableCount').textContent = available.length;
+      document.getElementById('headerTotalCount').textContent = allStudents.length;
+      document.getElementById('calledCountBadge').textContent = calledStudents.size;
+
+      const container = document.getElementById('calledListContainer');
+      if (calledStudents.size === 0) {
+        container.innerHTML = `<span class="text-slate-400 italic">Chưa có bạn nào bị gọi.</span>`;
+      } else {
+        container.innerHTML = Array.from(calledStudents).map(name => `
+          <span class="bg-rose-100 text-rose-800 font-bold px-2.5 py-1 rounded-lg border border-rose-200">
+            ${escapeHtml(name)}
+          </span>
+        `).join('');
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastContent').textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-4');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-4');
+      }, 2800);
+    }
+
+    // Chọn ngẫu nhiên 1 học sinh và quyết định có được tha hay không
+    function pickRandomOutcome() {
+      const pool = getAvailableStudents();
+      if (pool.length === 0) {
+        return null;
+      }
+      const student = pool[Math.floor(Math.random() * pool.length)];
+      // Nếu chỉ còn đúng 1 bạn cuối cùng thì giảm tỷ lệ tha để tránh lặp vô tận
+      const effectiveSpareRate = pool.length === 1 ? Math.min(spareProbability, 0.25) : spareProbability;
+      const isSpared = Math.random() < effectiveSpareRate;
+      return { student, isSpared };
+    }
+
+    // Xác nhận học sinh bị gọi chính thức
+    function confirmStudentCalled(studentName, subtitleText) {
+      if (excludeCalled) {
+        calledStudents.add(studentName);
+      }
+      updateCountersUI();
+      playVictoryFanfare();
+
+      document.getElementById('winnerNameDisplay').textContent = studentName;
+      document.getElementById('winnerSubtitle').textContent = subtitleText || "Xin mời em bước lên bảng để tỏa sáng!";
+      document.getElementById('winnerModal').classList.remove('hidden');
+
+      if (currentMode === 'ufo') {
+        renderUfoCharacters();
+      }
+    }
+
+    function closeWinnerModal() {
+      document.getElementById('winnerModal').classList.add('hidden');
+      if (currentMode === 'scratch') {
+        initNewScratchTicket();
+      }
+    }
+
+    // Modal quản lý học sinh
+    function openStudentModal() {
+      document.getElementById('studentTextarea').value = allStudents.join('\n');
+      document.getElementById('spareRateSlider').value = Math.round(spareProbability * 100);
+      document.getElementById('spareRateValue').textContent = Math.round(spareProbability * 100) + '%';
+      document.getElementById('chkExcludeCalled').checked = excludeCalled;
+      updateCountersUI();
+      document.getElementById('studentModal').classList.remove('hidden');
+    }
+
+    function closeStudentModal() {
+      document.getElementById('studentModal').classList.add('hidden');
+    }
+
+    function updateSpareRate(val) {
+      spareProbability = parseInt(val, 10) / 100;
+      document.getElementById('spareRateValue').textContent = val + '%';
+    }
+
+    function toggleExcludeSetting(checked) {
+      excludeCalled = checked;
+      updateCountersUI();
+      if (currentMode === 'ufo') renderUfoCharacters();
+    }
+
+    function loadSampleStudents() {
+      document.getElementById('studentTextarea').value = DEFAULT_STUDENTS.join('\n');
+      showToast("✨ Đã nạp lại danh sách mẫu!");
+    }
+
+    function saveStudentList() {
+      const raw = document.getElementById('studentTextarea').value;
+      const lines = raw.split('\n')
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+
+      if (lines.length === 0) {
+        showToast("⚠️ Vui lòng nhập ít nhất 1 học sinh!");
+        return;
+      }
+
+      // Loại bỏ trùng lặp tên
+      allStudents = Array.from(new Set(lines));
+      // Giữ lại các bạn đã gọi nếu vẫn còn trong danh sách mới
+      calledStudents = new Set(Array.from(calledStudents).filter(s => allStudents.includes(s)));
+
+      updateCountersUI();
+      closeStudentModal();
+      showToast(`✅ Đã lưu danh sách ${allStudents.length} học sinh!`);
+
+      // Cập nhật lại chế độ đang chơi
+      renderUfoCharacters();
+      initNewScratchTicket();
+    }
+
+    function resetCalledStudents() {
+      calledStudents.clear();
+      updateCountersUI();
+      renderUfoCharacters();
+      showToast("🔄 Đã khôi phục toàn bộ học sinh!");
+    }
+
+    /* =========================================================================
+       4. CHUYỂN ĐỔI TABS CHẾ ĐỘ CHƠI
+       ========================================================================= */
+    function switchMode(mode) {
+      if (ufoBusy || zaloBusy) {
+        showToast("⏳ Vui lòng đợi lượt hiện tại kết thúc!");
+        return;
+      }
+      currentMode = mode;
+
+      // Cập nhật nút Tab
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md', 'scale-[1.02]');
+        btn.classList.add('bg-slate-100', 'text-slate-600');
+      });
+      const activeBtn = document.getElementById(`tab-${mode}`);
+      activeBtn.classList.remove('bg-slate-100', 'text-slate-600');
+      activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-md', 'scale-[1.02]');
+
+      // Hiển thị section tương ứng
+      document.querySelectorAll('.mode-section').forEach(sec => sec.classList.add('hidden'));
+      const activeSec = document.getElementById(`section-${mode}`);
+      activeSec.classList.remove('hidden');
+      activeSec.classList.add('flex');
+
+      if (mode === 'ufo') {
+        renderUfoCharacters();
+      } else if (mode === 'scratch') {
+        initNewScratchTicket();
+      }
+    }
+
+    /* =========================================================================
+       5. LOGIC CHẾ ĐỘ 1: ĐĨA BAY BẮT CÓC (UFO ABDUCTION)
+       ========================================================================= */
+    let ufoCharacters = [];
+    let ufoAnimFrame = null;
+    let ufoBusy = false;
+    const AVATAR_COLORS = [
+      'bg-rose-500', 'bg-sky-500', 'bg-amber-500', 'bg-emerald-500',
+      'bg-purple-500', 'bg-pink-500', 'bg-indigo-500', 'bg-teal-500', 'bg-orange-500'
+    ];
+
+    // Tạo bầu trời sao
+    function buildStarField() {
+      const field = document.getElementById('starField');
+      field.innerHTML = '';
+      for (let i = 0; i < 45; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 3 + 1;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.top = (Math.random() * 75) + '%';
+        star.style.left = (Math.random() * 100) + '%';
+        star.style.animationDelay = (Math.random() * 3) + 's';
+        field.appendChild(star);
+      }
+    }
+
+    function renderUfoCharacters() {
+      const layer = document.getElementById('ufoStudentsLayer');
+      layer.innerHTML = '';
+      ufoCharacters = [];
+
+      const pool = getAvailableStudents();
+      if (pool.length === 0) {
+        document.getElementById('ufoStatusBanner').textContent = "🎉 Tất cả học sinh đều đã được gọi! Hãy bấm 'Khôi phục tất cả' trong Danh sách lớp.";
+        return;
+      }
+
+      const stage = document.getElementById('ufoStage');
+      const stageW = stage.clientWidth || 800;
+
+      pool.forEach((name, idx) => {
+        const el = document.createElement('div');
+        const colorClass = AVATAR_COLORS[idx % AVATAR_COLORS.length];
+        const shortName = name.split(' ').slice(-2).join(' ');
+
+        el.className = 'absolute flex flex-col items-center transition-transform duration-75 select-none';
+        el.style.bottom = (28 + (idx % 3) * 14) + 'px';
+        const startX = 40 + Math.random() * Math.max(100, stageW - 140);
+        el.style.left = startX + 'px';
+
+        el.innerHTML = `
+          <div class="bg-white/95 text-slate-900 font-extrabold text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full shadow-md mb-1 whitespace-nowrap border border-slate-300">
+            ${escapeHtml(shortName)}
+          </div>
+          <div class="w-9 h-10 sm:w-10 sm:h-11 ${colorClass} rounded-t-full rounded-b-xl border-2 border-white shadow-lg flex flex-col items-center justify-center relative">
+            <div class="w-6 h-3.5 bg-cyan-200 rounded-full border border-slate-700 mt-0.5"></div>
+            <div class="w-4 h-1 bg-white/40 rounded-full mt-1"></div>
+          </div>
+        `;
+
+        layer.appendChild(el);
+        ufoCharacters.push({
+          name,
+          el,
+          x: startX,
+          baseBottom: 28 + (idx % 3) * 14,
+          vx: (Math.random() > 0.5 ? 1 : -1) * (0.6 + Math.random() * 0.9),
+          frozen: false
+        });
+      });
+
+      if (!ufoAnimFrame) {
+        animateUfoWalkers();
+      }
+    }
+
+    function animateUfoWalkers() {
+      const stage = document.getElementById('ufoStage');
+      const stageW = stage.clientWidth || 800;
+
+      ufoCharacters.forEach(char => {
+        if (char.frozen) return;
+        char.x += char.vx;
+        if (char.x < 25) {
+          char.x = 25;
+          char.vx = Math.abs(char.vx);
+        } else if (char.x > stageW - 105) {
+          char.x = stageW - 105;
+          char.vx = -Math.abs(char.vx);
+        }
+        char.el.style.left = char.x + 'px';
+        // Nhún nhảy nhẹ khi đi bộ
+        const bounce = Math.abs(Math.sin(Date.now() / 160 + char.x)) * 4;
+        char.el.style.bottom = (char.baseBottom + bounce) + 'px';
+      });
+
+      ufoAnimFrame = requestAnimationFrame(animateUfoWalkers);
+    }
+
+    async function startUfoAbduction() {
+      if (ufoBusy) return;
+      const pool = getAvailableStudents();
+      if (pool.length === 0) {
+        showToast("🎉 Đã gọi hết danh sách! Hãy khôi phục danh sách để chơi tiếp.");
+        return;
+      }
+
+      ufoBusy = true;
+      const btn = document.getElementById('btnStartUfo');
+      btn.disabled = true;
+      btn.classList.add('opacity-50', 'cursor-not-allowed');
+
+      await runSingleUfoSweep();
+
+      ufoBusy = false;
+      btn.disabled = false;
+      btn.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+
+    function runSingleUfoSweep() {
+      return new Promise(resolve => {
+        const outcome = pickRandomOutcome();
+        if (!outcome) return resolve();
+
+        const targetChar = ufoCharacters.find(c => c.name === outcome.student) || ufoCharacters[0];
+        const stage = document.getElementById('ufoStage');
+        const ufo = document.getElementById('ufoCraft');
+        const beam = document.getElementById('ufoBeam');
+        const banner = document.getElementById('ufoStatusBanner');
+
+        banner.className = "inline-block bg-slate-900/90 backdrop-blur-md border border-amber-400 text-amber-300 px-5 py-2.5 rounded-2xl text-sm sm:text-lg font-extrabold shadow-lg";
+        banner.textContent = "🛸 Đĩa bay đang rà soát tín hiệu não bộ...";
+        playUfoHoverSound();
+
+        // Cho UFO bay lượn qua lại trong 2.3 giây
+        const stageW = stage.clientWidth || 800;
+        let step = 0;
+        const totalSteps = 45;
+        const scanInterval = setInterval(() => {
+          step++;
+          const progress = step / totalSteps;
+          const waveX = (stageW / 2) + Math.sin(progress * Math.PI * 3.5) * (stageW * 0.36);
+          ufo.style.left = waveX + 'px';
+
+          if (step >= totalSteps) {
+            clearInterval(scanInterval);
+            lockOnAndAbduct(targetChar, outcome.isSpared, resolve);
+          }
+        }, 50);
+      });
+    }
+
+    function lockOnAndAbduct(targetChar, isSpared, resolve) {
+      const ufo = document.getElementById('ufoCraft');
+      const beam = document.getElementById('ufoBeam');
+      const banner = document.getElementById('ufoStatusBanner');
+
+      // Khóa mục tiêu
+      targetChar.frozen = true;
+      const targetCenterX = targetChar.x + 35;
+      ufo.style.transition = 'left 0.4s ease-out';
+      ufo.style.left = targetCenterX + 'px';
+
+      setTimeout(() => {
+        ufo.style.transition = 'none';
+        beam.classList.remove('hidden');
+        playBeamSound();
+
+        banner.className = "inline-block bg-emerald-950/90 backdrop-blur-md border border-emerald-400 text-emerald-300 px-5 py-2.5 rounded-2xl text-sm sm:text-lg font-black shadow-lg";
+        banner.textContent = `⚡ Phát hiện mục tiêu: ${targetChar.name}! Đang hút lên...`;
+
+        // Hút nhân vật bay lên sát đĩa bay
+        targetChar.el.style.transition = 'bottom 1.3s cubic-bezier(0.34, 1.56, 0.64, 1), transform 1.3s ease';
+        targetChar.el.style.bottom = '270px';
+        targetChar.el.style.transform = 'scale(0.85) rotate(12deg)';
+        targetChar.el.classList.add('z-30');
+
+        setTimeout(() => {
+          if (isSpared) {
+            // TRƯỜNG HỢP ĐƯỢC THA!
+            beam.classList.add('hidden');
+            playDropSpareSound();
+
+            const excuse = UFO_SPARE_EXCUSES[Math.floor(Math.random() * UFO_SPARE_EXCUSES.length)];
+            banner.className = "inline-block bg-amber-500 text-slate-950 border-2 border-white px-5 py-2.5 rounded-2xl text-sm sm:text-lg font-black shadow-xl animate-bounce";
+            banner.textContent = `${excuse} (${targetChar.name} THOÁT NẠN!)`;
+
+            // Thả rơi cái bịch xuống đất
+            targetChar.el.style.transition = 'bottom 0.55s cubic-bezier(0.55, 0.055, 0.675, 0.19), transform 0.55s ease';
+            targetChar.el.style.bottom = targetChar.baseBottom + 'px';
+            targetChar.el.style.transform = 'scale(1) rotate(0deg)';
+
+            setTimeout(() => {
+              targetChar.el.style.transition = 'none';
+              targetChar.el.classList.remove('z-30');
+              targetChar.frozen = false;
+
+              // Tự động tìm mục tiêu khác sau 1.8 giây
+              setTimeout(() => {
+                runSingleUfoSweep().then(resolve);
+              }, 1600);
+            }, 650);
+
+          } else {
+            // BỊ BẮT CHÍNH THỨC!
+            targetChar.el.style.transition = 'all 0.35s ease-in';
+            targetChar.el.style.bottom = '340px';
+            targetChar.el.style.transform = 'scale(0)';
+            targetChar.el.style.opacity = '0';
+
+            setTimeout(() => {
+              beam.classList.add('hidden');
+              banner.className = "inline-block bg-rose-600 text-white border-2 border-yellow-300 px-5 py-2.5 rounded-2xl text-sm sm:text-lg font-black shadow-xl";
+              banner.textContent = `🛸 Đã bắt cóc thành công: ${targetChar.name}!`;
+
+              confirmStudentCalled(targetChar.name, "Đĩa bay đã chọn em làm đại diện lên bảng khảo bài!");
+              resolve();
+            }, 400);
+          }
+        }, 1450);
+      }, 450);
+    }
+
+    /* =========================================================================
+       6. LOGIC CHẾ ĐỘ 2: CÀO VÉ SỐ KIẾN THIẾT (SCRATCH CARD)
+       ========================================================================= */
+    let currentScratchOutcome = null;
+    let isScratchRevealed = false;
+    let isDrawingScratch = false;
+
+    function initNewScratchTicket() {
+      const pool = getAvailableStudents();
+      const canvas = document.getElementById('scratchCanvas');
+      const stamp = document.getElementById('scratchStamp');
+      const nameEl = document.getElementById('scratchStudentName');
+      const noteEl = document.getElementById('scratchStatusNote');
+
+      isScratchRevealed = false;
+      stamp.classList.add('hidden');
+      stamp.classList.remove('animate-stamp');
+      document.getElementById('scratchPercent').textContent = '0%';
+      document.getElementById('ticketSerial').textContent = 'KB-' + Math.floor(100000 + Math.random() * 900000);
+
+      if (pool.length === 0) {
+        nameEl.textContent = "Hết danh sách học sinh!";
+        noteEl.textContent = "Vui lòng khôi phục danh sách lớp để phát vé mới.";
+        canvas.classList.add('hidden');
+        return;
+      }
+
+      canvas.classList.remove('hidden');
+      currentScratchOutcome = pickRandomOutcome();
+
+      nameEl.textContent = currentScratchOutcome.student;
+      if (currentScratchOutcome.isSpared) {
+        const excuse = SCRATCH_SPARE_EXCUSES[Math.floor(Math.random() * SCRATCH_SPARE_EXCUSES.length)];
+        noteEl.textContent = `🍀 ${excuse}`;
+        noteEl.className = "mt-2 text-sm sm:text-base font-extrabold text-emerald-600";
+      } else {
+        noteEl.textContent = "🎯 GIẢI ĐẶC BIỆT: XIN MỜI LÊN BẢNG!";
+        noteEl.className = "mt-2 text-sm sm:text-base font-extrabold text-red-600";
+      }
+
+      // Vẽ lớp phủ bạc lên Canvas
+      requestAnimationFrame(() => {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width || 560;
+        canvas.height = rect.height || 200;
+
+        const ctx = canvas.getContext('2d');
+        ctx.globalCompositeOperation = 'source-over';
+
+        // Gradient bạc kim loại
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, '#94a3b8');
+        grad.addColorStop(0.3, '#cbd5e1');
+        grad.addColorStop(0.5, '#e2e8f0');
+        grad.addColorStop(0.7, '#94a3b8');
+        grad.addColorStop(1, '#64748b');
+
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Chữ in chìm trên lớp bạc
+        ctx.fillStyle = '#334155';
+        ctx.font = '900 22px "Be Vietnam Pro", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🪙 CÀO TẠI ĐÂY ĐỂ XEM TÊN 🪙', canvas.width / 2, canvas.height / 2);
+      });
+    }
+
+    function setupScratchEvents() {
+      const canvas = document.getElementById('scratchCanvas');
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+
+      function scratchAt(x, y) {
+        if (isScratchRevealed) return;
+        const ctx = canvas.getContext('2d');
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 28, 0, Math.PI * 2);
+        ctx.fill();
+
+        playScratchSound();
+        checkScratchPercentage();
+      }
+
+      canvas.addEventListener('mousedown', e => {
+        isDrawingScratch = true;
+        const pos = getPos(e);
+        scratchAt(pos.x, pos.y);
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDrawingScratch = false;
+      });
+
+      canvas.addEventListener('mousemove', e => {
+        if (!isDrawingScratch) return;
+        const pos = getPos(e);
+        scratchAt(pos.x, pos.y);
+      });
+
+      // Hỗ trợ cảm ứng (Touchscreen / iPad / Bảng tương tác)
+      canvas.addEventListener('touchstart', e => {
+        e.preventDefault();
+        isDrawingScratch = true;
+        const pos = getPos(e);
+        scratchAt(pos.x, pos.y);
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', e => {
+        e.preventDefault();
+        if (!isDrawingScratch) return;
+        const pos = getPos(e);
+        scratchAt(pos.x, pos.y);
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', () => {
+        isDrawingScratch = false;
+      });
+    }
+
+    function checkScratchPercentage() {
+      if (isScratchRevealed) return;
+      const canvas = document.getElementById('scratchCanvas');
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+
+      let transparentPixels = 0;
+      const step = 16; // Lấy mẫu mỗi 4 pixel để tối ưu hiệu năng
+      const totalSampled = imgData.length / step;
+
+      for (let i = 3; i < imgData.length; i += step) {
+        if (imgData[i] < 128) transparentPixels++;
+      }
+
+      const percent = Math.min(100, Math.round((transparentPixels / totalSampled) * 100));
+      document.getElementById('scratchPercent').textContent = percent + '%';
+
+      if (percent >= 55) {
+        revealScratchImmediately();
+      }
+    }
+
+    function revealScratchImmediately() {
+      if (isScratchRevealed || !currentScratchOutcome) return;
+      isScratchRevealed = true;
+
+      const canvas = document.getElementById('scratchCanvas');
+      canvas.classList.add('hidden');
+      document.getElementById('scratchPercent').textContent = '100%';
+
+      const stamp = document.getElementById('scratchStamp');
+      const stampBox = document.getElementById('scratchStampBox');
+      stamp.classList.remove('hidden');
+      stamp.classList.add('animate-stamp');
+
+      if (currentScratchOutcome.isSpared) {
+        // Vé không trúng -> Thoát nạn
+        playDropSpareSound();
+        stampBox.className = "border-4 border-emerald-600 text-emerald-700 bg-emerald-50/90 px-4 py-2 rounded-xl font-black text-base sm:text-xl uppercase tracking-wider shadow-lg";
+        stampBox.textContent = "KHÔNG TRÚNG THƯỞNG (THOÁT NẠN!)";
+        showToast(`🍀 ${currentScratchOutcome.student} thoát nạn! Hãy phát tờ vé tiếp theo.`);
+      } else {
+        // Trúng độc đắc -> Lên bảng!
+        stampBox.className = "border-4 border-red-600 text-red-600 bg-red-50/90 px-5 py-2 rounded-xl font-black text-lg sm:text-2xl uppercase tracking-wider shadow-lg";
+        stampBox.textContent = "TRÚNG ĐỘC ĐẮC LÊN BẢNG!";
+
+        setTimeout(() => {
+          confirmStudentCalled(currentScratchOutcome.student, "Chúc mừng em đã cào trúng Giải Độc Đắc lên bảng khảo bài!");
+        }, 700);
+      }
+    }
+
+    /* =========================================================================
+       7. LOGIC CHẾ ĐỘ 3: CUỘC GỌI ĐỊNH MỆNH (ZALO CALL PRANK)
+       ========================================================================= */
+    let zaloBusy = false;
+    let zaloTimers = [];
+
+    function clearZaloTimers() {
+      zaloTimers.forEach(t => clearInterval(t));
+      zaloTimers.forEach(t => clearTimeout(t));
+      zaloTimers = [];
+    }
+
+    function startZaloCall() {
+      if (zaloBusy) return;
+      const pool = getAvailableStudents();
+      if (pool.length === 0) {
+        showToast("🎉 Đã gọi hết danh sách! Hãy khôi phục danh sách để chơi tiếp.");
+        return;
+      }
+
+      zaloBusy = true;
+      clearZaloTimers();
+
+      const outcome = pickRandomOutcome();
+      const initials = outcome.student.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase();
+
+      const avatarWrap = document.getElementById('zaloAvatarWrapper');
+      const avatarText = document.getElementById('zaloAvatarText');
+      const callerName = document.getElementById('zaloCallerName');
+      const statusEl = document.getElementById('zaloCallStatus');
+      const speechBox = document.getElementById('zaloSpeechBox');
+      const speechText = document.getElementById('zaloSpeechText');
+      const btnCall = document.getElementById('btnZaloCall');
+      const btnHangup = document.getElementById('btnZaloHangup');
+
+      // Thiết lập giao diện đang đổ chuông
+      avatarWrap.classList.add('zalo-ring');
+      avatarText.textContent = initials;
+      callerName.textContent = `Phụ huynh em ${outcome.student}`;
+      statusEl.className = "mt-2 text-base sm:text-lg font-bold text-amber-300";
+      statusEl.textContent = "Đang đổ chuông...";
+      speechBox.classList.add('hidden');
+
+      btnCall.classList.add('hidden');
+      btnHangup.classList.remove('hidden');
+
+      // Phát tiếng chuông chờ ngay lập tức và lặp lại mỗi 1.8 giây
+      playRingbackTone();
+      const ringInterval = setInterval(() => {
+        playRingbackTone();
+      }, 1800);
+      zaloTimers.push(ringInterval);
+
+      // Sau 4.2 giây (khoảng 3 hồi chuông) sẽ có kết quả
+      const decisionTimeout = setTimeout(() => {
+        clearInterval(ringInterval);
+        avatarWrap.classList.remove('zalo-ring');
+
+        if (outcome.isSpared) {
+          // KHÔNG BẮT MÁY -> THOÁT NẠN!
+          playBusyTone();
+          const excuse = ZALO_SPARE_EXCUSES[Math.floor(Math.random() * ZALO_SPARE_EXCUSES.length)];
+          statusEl.className = "mt-2 text-base sm:text-lg font-extrabold text-rose-300";
+          statusEl.textContent = "Người nhận không bắt máy (00:00)";
+
+          speechBox.classList.remove('hidden');
+          speechText.textContent = `${excuse} 👉 Em ${outcome.student} tạm thời thoát nạn!`;
+
+          resetZaloButtons("Gọi Phụ Huynh Khác");
+        } else {
+          // BẮT MÁY -> CHỐT ĐƠN!
+          let seconds = 1;
+          statusEl.className = "mt-2 text-base sm:text-lg font-extrabold text-emerald-300";
+          statusEl.textContent = "Đã kết nối - 00:01";
+
+          const timerInt = setInterval(() => {
+            seconds++;
+            statusEl.textContent = `Đã kết nối - 00:0${seconds}`;
+          }, 1000);
+          zaloTimers.push(timerInt);
+
+          const quote = ZALO_ANSWER_QUOTES[Math.floor(Math.random() * ZALO_ANSWER_QUOTES.length)];
+          speechBox.classList.remove('hidden');
+          speechText.textContent = quote;
+
+          const finishTimeout = setTimeout(() => {
+            clearInterval(timerInt);
+            resetZaloButtons("Gọi Ngẫu Nhiên");
+            confirmStudentCalled(outcome.student, "Phụ huynh đã nghe máy và đồng ý cho em lên bảng kiểm tra!");
+          }, 2200);
+          zaloTimers.push(finishTimeout);
+        }
+      }, 4200);
+      zaloTimers.push(decisionTimeout);
+    }
+
+    function cancelZaloCall() {
+      clearZaloTimers();
+      document.getElementById('zaloAvatarWrapper').classList.remove('zalo-ring');
+      document.getElementById('zaloCallStatus').textContent = "Đã hủy cuộc gọi.";
+      resetZaloButtons("Gọi Ngẫu Nhiên");
+    }
+
+    function resetZaloButtons(label) {
+      zaloBusy = false;
+      const btnCall = document.getElementById('btnZaloCall');
+      const btnHangup = document.getElementById('btnZaloHangup');
+      document.getElementById('btnZaloCallText').textContent = label;
+      btnCall.classList.remove('hidden');
+      btnHangup.classList.add('hidden');
+    }
+
+    /* =========================================================================
+       8. KHỞI TẠO KHI TẢI TRANG
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      buildStarField();
+      updateCountersUI();
+      setupScratchEvents();
+      renderUfoCharacters();
+      initNewScratchTicket();
+    });
+
+    window.addEventListener('resize', () => {
+      if (currentMode === 'ufo' && !ufoBusy) {
+        renderUfoCharacters();
+      }
+    });
+  </script>
+</body>
+</html>
